@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Екран ведучого — Загублений ключ</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #21182a;
+  --paper: #f7f1e5;
+  --white: #fffdf7;
+  --muted: #594e62;
+  --violet: #d9c8ff;
+  --bold-violet: #b99af7;
+  --lime: #defa75;
+  --rose: #ffcdcc;
+  --gold: #ffdc82;
+  --border: 2px solid var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+  --font: "Arial", "Helvetica Neue", sans-serif;
+  --mono: "Cascadia Mono", "Consolas", monospace;
+  font: 16px/1.45 var(--font);
+  color: var(--ink);
+  background: var(--paper);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+button, input, select, textarea { font: inherit; }
+button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid #6343af;
+  outline-offset: 4px;
+}
+h1, h2, h3, p, figure, ul, ol { margin: 0; }
+h1, h2, h3 { font-weight: 850; line-height: 1.03; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2.25rem, 6vw, 4.7rem); letter-spacing: -.06em; }
+h2 { font-size: clamp(1.35rem, 2.55vw, 2rem); letter-spacing: -.04em; }
+h3 { font-size: 1.15rem; letter-spacing: -.02em; }
+small { font-size: .85rem; }
+p, li { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+.topbar {
+  background: var(--white);
+  border-bottom: var(--border);
+}
+.topbar-inner {
+  max-width: 1330px;
+  margin: 0 auto;
+  padding: 14px clamp(15px, 4vw, 50px);
+  display: flex;
+  gap: 12px 18px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 850;
+  font-size: 1.14rem;
+  letter-spacing: -.045em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.emblem {
+  width: 38px;
+  height: 34px;
+  background: var(--violet);
+  border: var(--border);
+  box-shadow: 2px 2px 0 var(--ink);
+  display: inline-block;
+  position: relative;
+  flex: none;
+}
+.emblem::before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  top: 9px;
+  left: 6px;
+}
+.emblem::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 8px;
+  border-top: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+  top: 14px;
+  left: 16px;
+}
+.top-controls, .actions, .line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.line { justify-content: space-between; }
+.actions { align-items: stretch; }
+.top-controls { gap: 10px 14px; }
+.content {
+  max-width: 1330px;
+  padding: clamp(22px, 4vw, 48px) clamp(15px, 4vw, 50px) 55px;
+  margin: 0 auto;
+}
+.content.team { max-width: 680px; }
+.content.entry { max-width: 715px; }
+.stack { display: grid; gap: 17px; }
+.tight { display: grid; gap: 8px; }
+.cols { display: grid; gap: 20px; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr); align-items: start; }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel, .hero, .card {
+  min-width: 0;
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: clamp(15px, 2.8vw, 26px);
+}
+.hero {
+  background: var(--violet);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 25px;
+  flex-wrap: wrap;
+  padding: clamp(20px, 4vw, 48px);
+}
+.hero .lead { max-width: 58ch; }
+.hero .tight { max-width: 100%; }
+.lime { background: var(--lime); }
+.violet { background: var(--violet); }
+.gold { background: var(--gold); }
+.ink { color: var(--white); background: var(--ink); }
+.ink .muted { color: #eee6f4; }
+.card { padding: 14px; box-shadow: 3px 3px 0 var(--ink); }
+.band { padding: 12px 16px; border: var(--border); background: var(--lime); }
+.band.subtle { background: var(--violet); }
+.band.error { background: var(--rose); }
+blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.muted, .lead { color: var(--muted); }
+.lead { font-size: clamp(1.01rem, 2vw, 1.17rem); }
+.kicker {
+  font: 700 .77rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  border: var(--border);
+  padding: 4px 8px;
+  background: var(--white);
+  font: 700 .75rem/1.25 var(--mono);
+  overflow-wrap: anywhere;
+}
+.badge.on { background: var(--lime); }
+.badge.off { background: var(--paper); }
+.badge.role { background: var(--violet); }
+.button, button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  color: var(--ink);
+  border: var(--border);
+  background: var(--white);
+  font-weight: 750;
+  padding: 8px 13px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.button.primary, button.primary { background: var(--lime); }
+.button.accent, button.accent { background: var(--violet); }
+button.danger { background: var(--rose); }
+button.small, .button.small { font-size: .85rem; }
+button:disabled { opacity: .56; cursor: default; box-shadow: none; }
+button:not(:disabled):hover, .button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:not(:disabled):active, .button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+form { min-width: 0; }
+label { font-weight: 700; min-width: 0; display: grid; gap: 5px; }
+input, textarea, select {
+  border: var(--border);
+  border-radius: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--white);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+textarea { min-height: 103px; resize: vertical; }
+select.inline { min-height: 36px; padding: 3px 5px; width: auto; font-weight: 700; }
+.form-row { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.summary-link, summary { text-underline-offset: .22em; font-weight: 700; cursor: pointer; }
+summary { padding: 6px 0; }
+details form { margin-top: 10px; }
+progress {
+  appearance: none;
+  width: 100%;
+  height: 13px;
+  border: var(--border);
+  background: var(--paper);
+}
+progress::-webkit-progress-bar { background: var(--paper); }
+progress::-webkit-progress-value { background: var(--bold-violet); }
+progress::-moz-progress-bar { background: var(--bold-violet); }
+.pin, .clock, .key {
+  font-family: var(--mono);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+.pin { font-size: clamp(2.2rem, 6vw, 4rem); }
+.key { font-size: clamp(3.5rem, 12vw, 6rem); }
+.clock { font-size: clamp(2rem, 5vw, 3.65rem); }
+.clock-box {
+  background: var(--ink);
+  color: var(--white);
+  border: var(--border);
+  align-self: center;
+  padding: 12px 15px;
+  min-width: 131px;
+}
+.clock-box .kicker { color: var(--lime); }
+.qr {
+  display: block;
+  width: min(142px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  background: #fff;
+  border: var(--border);
+  image-rendering: pixelated;
+}
+.invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 12px;
+}
+.invite .qr { width: clamp(86px, 15vw, 142px); }
+.text-link { overflow-wrap: anywhere; font-weight: 700; }
+.display .panel, .display .hero { box-shadow: 7px 7px 0 var(--ink); }
+.display .hero { background: var(--lime); }
+.display .hero h1 { font-size: clamp(2.25rem, 8vw, 6.4rem); }
+.display .cards { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.display .card h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
+.display .panel { padding: clamp(15px, 3vw, 36px); }
+.display .situations { font-size: clamp(1.15rem, 2.3vw, 1.75rem); }
+.display .invite .qr { width: clamp(105px, 25vw, 240px); }
+.display .pin { font-size: clamp(2.2rem, 8vw, 7rem); }
+.display .hero.victory { background: var(--violet); }
+.display .clues { font-size: clamp(1rem, 2.35vw, 1.55rem); }
+.situations { display: grid; gap: 9px; padding: 0; list-style: none; counter-reset: situations; }
+.situations li {
+  display: grid;
+  grid-template-columns: 2.1em 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ink);
+  counter-increment: situations;
+}
+.situations li::before {
+  content: counter(situations, decimal-leading-zero);
+  font-family: var(--mono);
+  font-weight: 800;
+}
+.clues { padding-left: 1.3em; display: grid; gap: 7px; }
+.team .question { font-size: clamp(1.15rem, 3.7vw, 1.5rem); }
+.team .hero { padding: clamp(19px, 5vw, 32px); }
+.team form .actions > button { flex-grow: 1; }
+.review .reference { font-weight: 750; }
+.foot-controls { padding-top: 5px; }
+.preview-strip {
+  background: var(--violet);
+  border-bottom: var(--border);
+}
+.preview-strip .topbar-inner { justify-content: flex-start; }
+.preview-strip label { display: flex; gap: 8px; align-items: center; }
+.print-card { break-inside: avoid; }
+@media (max-width: 780px) {
+  .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 410px) {
+  .cards { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; color: #000; }
+  .topbar, .preview-strip, .no-print { display: none !important; }
+  .content { width: 100%; margin: 0; padding: 0; }
+  .panel, .hero, .card { box-shadow: none; }
+}
+
+</style>
+</head>
+<body>
+<div class="preview-strip"><div class="topbar-inner"><strong>Перегляд дизайну</strong><label>Етап гри <select class="inline" id="preview-stage"><option value="LOBBY">Лобі</option><option value="RESEARCH" selected>Дослідження</option><option value="FINAL_MISSION">Фінал</option><option value="REFLECTION">Обговорення</option></select></label><small>Для живої гри запустіть проєкт із ZIP.</small></div></div><p id="preview-info" class="band" role="status" hidden>Це приклад інтерфейсу. Дії доступні в робочій грі з ZIP.</p><div id="preview-app"><header class="topbar"><div class="topbar-inner"><a href="/" class="brand"><span class="emblem" aria-hidden="true"></span>Загублений ключ</a><div class="top-controls"><span class="badge role">Ведучий</span><span class="badge on">На зв’язку</span></div></div></header><main id="main" class="content stack host"><section class="hero "><div class="tight"><h1>Дослідження</h1><p class="lead">Чому Біблія важлива в житті християнина?</p></div><div class="clock-box tight"><p class="kicker">Залишилося часу</p><div class="clock" data-clock>12:22</div></div></section><div class="cols"><div class="stack"><section class="panel stack "><h2>Керування грою</h2><div class="actions"><button type="button" data-action="pause" class="accent">Пауза</button><button type="button" data-action="timer" data-value="120">+2 хвилини</button><button type="button" data-action="timer" data-value="-60">−1 хвилина</button></div><div class="actions"><a class="button small accent" href="/display?pin=482913" target="_blank" rel="noopener">Відкрити проєктор</a><button type="button" data-action="share-display" class="small">Скопіювати лінк проєктора</button><button type="button" data-action="cards" class="small">Друк карток</button></div></section><section class="panel stack "><div class="line"><h2>Відповіді на перевірку</h2><span class="badge on">1</span></div><article class="review card stack"><h3>Світло</h3><p class="reference">Матвія 7:24</p><p class="">Наведіть один приклад того, як почути слова Ісуса й виконати їх на практиці.</p><blockquote>Якщо бачу, що хтось у школі залишився сам, можу підійти й запросити його до нашої компанії.</blockquote><p class="muted">Шукайте конкретну дію, яка втілює на практиці одне з учень Ісуса.</p><form class="stack" data-form="review" data-id="sample-review"><label class="">Коментар (необов’язково)<input name="comment" id="comment-sample-review" maxlength="300" autocomplete="off"></label><div class="actions"><button class="primary" name="decision" value="APPROVE">Підтвердити</button><button class="accent" name="decision" value="REJECT">Повернути</button></div></form></article></section></div><div class="stack"><section class="panel stack "><div class="line"><h2>Команди</h2><span class="badge ">4/4 команд приєдналося</span></div><div class="cards"><article class="card stack"><div class="line"><h3>Світло</h3><span class="badge on">Онлайн</span></div><p class="muted">Навігатори</p><div class="tight"><p class="kicker">Завдання 2/3</p><progress aria-label="Прогрес" max="3" value="2"></progress></div><p class="muted">Використані підказки · 1</p><div class="actions"><button type="button" data-action="team-status" data-value="team-0:false" class="small">Деактивувати</button><button type="button" data-action="recovery" data-value="team-0" class="small">Створити код відновлення</button></div></article><article class="card stack"><div class="line"><h3>Орієнтир</h3><span class="badge on">Онлайн</span></div><p class="muted">Дослідники</p><div class="tight"><p class="kicker">Завдання 3/3</p><progress aria-label="Прогрес" max="3" value="3"></progress></div><p class="muted">Використані підказки · 0</p><span class="badge on">Ключ знайдено · 56</span><div class="actions"><button type="button" data-action="team-status" data-value="team-1:false" class="small">Деактивувати</button><button type="button" data-action="recovery" data-value="team-1" class="small">Створити код відновлення</button></div></article><article class="card stack"><div class="line"><h3>Варта</h3><span class="badge off">Поза мережею</span></div><p class="muted">Охоронці</p><div class="tight"><p class="kicker">Завдання 0/3</p><progress aria-label="Прогрес" max="3" value="0"></progress></div><p class="muted">Використані підказки · 0</p><div class="actions"><button type="button" data-action="team-status" data-value="team-2:false" class="small">Деактивувати</button><button type="button" data-action="recovery" data-value="team-2" class="small">Створити код відновлення</button></div></article><article class="card stack"><div class="line"><h3>Надія</h3><span class="badge on">Онлайн</span></div><p class="muted">Шукачі</p><div class="tight"><p class="kicker">Завдання 1/3</p><progress aria-label="Прогрес" max="3" value="1"></progress></div><p class="muted">Використані підказки · 0</p><div class="actions"><button type="button" data-action="team-status" data-value="team-3:false" class="small">Деактивувати</button><button type="button" data-action="recovery" data-value="team-3" class="small">Створити код відновлення</button></div></article></div></section></div></div><div class="actions foot-controls no-print"><a class="button small" href="/host">До кімнат</a><button type="button" data-action="close" class="small danger">Закрити кімнату</button></div></main></div>
+<script>
+const en = {
+  brand: "The Lost Key", host: "Host", team: "Team", display: "Projector",
+  gameTitle: "The Lost Key", homeLead: "A team Bible quest for youth groups.",
+  homeHost: "Run the game", homeJoin: "Join a team", language: "Language",
+  hostCode: "Host code", enterHost: "Open host console",
+  hostLoginNote: "Enter the code shown in the terminal on the computer running the game.",
+  leave: "Leave screen", signOut: "Sign out", back: "Back to rooms",
+  create: "Create room", open: "Open", rooms: "Active rooms", setup: "Set up a game",
+  teamCount: "Number of teams", researchTime: "Research (minutes)", finalTime: "Final (minutes)",
+  unlimitedNote: "Use 0 for an untimed final.", noRooms: "No active rooms yet.",
+  pin: "Room PIN", name: "Team name", join: "Join room", joinHeading: "Join the quest",
+  joinNote: "Use one phone per team. Enter the PIN shown on the projector.",
+  restore: "Recover a team", recoveryCode: "Recovery code", recover: "Restore access",
+  recoveryNote: "Ask the host for a recovery code if your team switched browsers or phones.",
+  wait: "Waiting for the host to start.", lobby: "Lobby", connected: "Connected", disconnected: "Reconnecting…",
+  online: "Online", offline: "Away", inactive: "Inactive", active: "Active", notJoined: "Waiting for teams",
+  occupied: "teams joined", missions: "Missions", missionsDone: "missions solved",
+  progress: "Progress", lock: "Lock lobby", unlock: "Unlock lobby", start: "Start research",
+  showDisplay: "Open projector", shareDisplay: "Copy projector link", openJoin: "Open join link",
+  copyJoin: "Copy join link", copied: "Link copied.", joinLink: "Join link", projectorLink: "Projector link",
+  projectorCopyNote: "Open this link on the computer connected to the projector.",
+  networkAddress: "Game network address", networkAuto: "Automatic", applyNetwork: "Update QR and links",
+  noNetwork: "Connect this computer to the same network as the teams to enable phone access.",
+  scan: "Scan to join", qrAlt: "QR code for joining this room",
+  lockNote: "Lobby closed to new teams.", room: "Room", controls: "Game controls",
+  reviews: "Answers to review", noReviews: "No answers are waiting for review.",
+  approve: "Approve", reject: "Send back", note: "Comment (optional)", reviewDone: "Review saved.",
+  pause: "Pause", resume: "Resume", addTime: "+2 minutes", subtractTime: "−1 minute",
+  close: "Close room", confirmClose: "Close this room? All teams will be disconnected.",
+  ready: "All teams have their keys", readyDetail: "Choose who will enter the final code, then open the final.",
+  captain: "Who enters the final code?", hostOnly: "Host only", openFinal: "Start final",
+  hostAnd: "Host +", askPause: "The host will resume the game.", timeLeft: "Time left",
+  noTimeLimit: "Untimed", timeUp: "Time is up. The host can add more.",
+  mission: "Mission", answer: "Your answer", submit: "Submit answer", hint: "Show hint",
+  hintLabel: "Hint", clue: "Clues collected", pending: "Your answer is with the host.",
+  approved: "The host approved your answer.", rejected: "The host sent this answer back. Try again.",
+  correct: "Correct. A clue was unlocked.", incorrect: "Try again. Reread the passage or use the hint.",
+  bookExample: "e.g. Matthew 4:4", textExample: "Type your answer here",
+  yourKey: "Your team’s key", shareKey: "Share your theme and key aloud when the final begins.",
+  keyFound: "Key found", hintsUsed: "Hints used", participants: "Teams", final: "Final mission",
+  finalTitle: "Unlock the vault", finalCode: "Final code", enterFinal: "Unlock", attempts: "Attempts",
+  wrongCode: "The vault is still locked. Check the order of the keys.",
+  done: "The vault is open", doneDetail: "You solved the final mission together.",
+  reflection: "Discuss together", openReflection: "Open reflection", paused: "Game paused",
+  closed: "Room closed", closedDetail: "The host has ended this session.", waitingDisplay: "Waiting for a room",
+  displayAuth: "Open the projector link shared by the host.",
+  printCards: "Print clue cards", print: "Print", cards: "Scripture cards", cardsNote: "Read each passage in your Bible.",
+  deactivate: "Deactivate", reactivate: "Reactivate", newRecovery: "Create recovery code",
+  recoveryResult: "Give this one-time code to the team. It is valid for 15 minutes.",
+  inactiveNote: "Your team is inactive. Ask the host to restore it.", readyToBegin: "Ready to begin",
+  loading: "Loading…", preview: "Design preview", previewState: "Game stage",
+  finalLocked: "The final opens after all active teams find their keys.",
+  noSubmit: "The host or chosen team enters the code.", goBack: "Return",
+  LOBBY: "Lobby", RESEARCH: "Research", PAUSED: "Paused", FINAL_READY: "Final ready",
+  FINAL_MISSION: "Final mission", COMPLETED: "Complete", REFLECTION: "Reflection", CLOSED: "Closed", EXPIRED: "Expired",
+  LOGIN_INVALID: "That host code is incorrect.", ROOM_NOT_FOUND: "Room not found. Check the PIN.",
+  ROOM_LOCKED: "The lobby is closed. Ask the host about recovery.",
+  ROOM_FULL: "This room is full.", FORBIDDEN: "This screen doesn’t have access to the room.",
+  ROOM_EXPIRED: "This room is closed or has expired.", NOT_FOUND: "This page could not be found.",
+  TEAM_NAME_TAKEN: "Another team already uses this name.", TIME_EXPIRED: "Time is up. Ask the host to add time.",
+  MISSION_LOCKED: "This mission has changed. Check the current mission.", ANSWER_PENDING_REVIEW: "The host is reviewing your answer.",
+  VALIDATION_ERROR: "Check the fields and try again.", BAD_FINAL_CODE: "Enter one two-digit key per situation.",
+  RECOVERY_CODE_INVALID: "The code is invalid, expired, or has already been used.",
+  ALREADY_IN_ROOM: "This browser already belongs to another team in this room.",
+  NETWORK_ADDRESS_INVALID: "That network address is no longer available. Choose another address.",
+  NOT_ENOUGH_TEAMS: "Wait for the selected number of teams to join.", INVALID_STATE: "This action is unavailable in the current stage.",
+  ALREADY_REVIEWED: "That answer has already been reviewed.", RATE_LIMITED: "Too many requests. Try again in a minute.",
+  LAST_TEAM: "At least one team must stay active.", NETWORK_ERROR: "Connection lost. You can retry when you’re back online.",
+  INTERNAL_ERROR: "Something went wrong. Try again.", NOT_CAPTAIN: "Ask the host or captain to enter the code.",
+  SUBMISSION_ID_CONFLICT: "This attempt changed. Please submit it again.", BODY_TOO_LARGE: "This answer is too long."
+};
+
+const uk = {
+  brand: "Загублений ключ", host: "Ведучий", team: "Команда", display: "Проєктор",
+  gameTitle: "Загублений ключ", homeLead: "Командний біблійний квест для молодіжки.",
+  homeHost: "Провести гру", homeJoin: "Приєднатися до команди", language: "Мова",
+  hostCode: "Код ведучого", enterHost: "Відкрити панель ведучого",
+  hostLoginNote: "Введіть код, показаний у терміналі на комп’ютері, де запущена гра.",
+  leave: "Вийти з екрана", signOut: "Вийти", back: "До кімнат",
+  create: "Створити кімнату", open: "Відкрити", rooms: "Активні кімнати", setup: "Налаштування гри",
+  teamCount: "Кількість команд", researchTime: "Дослідження (хвилини)", finalTime: "Фінал (хвилини)",
+  unlimitedNote: "0 — фінал без обмеження часу.", noRooms: "Активних кімнат ще немає.",
+  pin: "PIN кімнати", name: "Назва команди", join: "Увійти в кімнату", joinHeading: "Долучайтеся до квесту",
+  joinNote: "Використовуйте один телефон на команду. Введіть PIN із проєктора.",
+  restore: "Відновлення доступу", recoveryCode: "Код відновлення", recover: "Відновити доступ",
+  recoveryNote: "Попросіть код у ведучого, якщо команда змінила телефон або браузер.",
+  wait: "Зачекайте, поки ведучий розпочне гру.", lobby: "Лобі", connected: "На зв’язку", disconnected: "Відновлюємо зв’язок…",
+  online: "Онлайн", offline: "Поза мережею", inactive: "Неактивна", active: "Активна", notJoined: "Чекаємо на команди",
+  occupied: "команд приєдналося", missions: "Завдання", missionsDone: "завдань виконано",
+  progress: "Прогрес", lock: "Закрити вхід", unlock: "Відкрити вхід", start: "Почати дослідження",
+  showDisplay: "Відкрити проєктор", shareDisplay: "Скопіювати лінк проєктора", openJoin: "Відкрити лінк для команд",
+  copyJoin: "Скопіювати лінк для команд", copied: "Посилання скопійовано.", joinLink: "Лінк для команд",
+  projectorLink: "Лінк проєктора", projectorCopyNote: "Відкрийте цей лінк на комп’ютері, підключеному до проєктора.",
+  networkAddress: "Мережева адреса гри", networkAuto: "Автоматично", applyNetwork: "Оновити QR і посилання",
+  noNetwork: "Підключіть цей комп’ютер до тієї самої мережі, що й телефони команд.",
+  scan: "Скануйте, щоб приєднатися", qrAlt: "QR-код для входу до ігрової кімнати",
+  lockNote: "Вхід для нових команд закрито.", room: "Кімната", controls: "Керування грою",
+  reviews: "Відповіді на перевірку", noReviews: "Нових відповідей на перевірку поки немає.",
+  approve: "Підтвердити", reject: "Повернути", note: "Коментар (необов’язково)", reviewDone: "Рішення збережено.",
+  pause: "Пауза", resume: "Продовжити", addTime: "+2 хвилини", subtractTime: "−1 хвилина",
+  close: "Закрити кімнату", confirmClose: "Закрити кімнату? Усі команди втратять доступ.",
+  ready: "Усі команди зібрали ключі", readyDetail: "Виберіть, хто введе спільний код, і відкрийте фінал.",
+  captain: "Хто вводить спільний код?", hostOnly: "Лише ведучий", openFinal: "Відкрити фінал",
+  hostAnd: "Ведучий +", askPause: "Ведучий відновить гру.", timeLeft: "Залишилося часу",
+  noTimeLimit: "Без обмеження", timeUp: "Час вийшов. Ведучий може додати ще.",
+  mission: "Завдання", answer: "Ваша відповідь", submit: "Надіслати відповідь", hint: "Показати підказку",
+  hintLabel: "Підказка", clue: "Зібрані підказки", pending: "Ваша відповідь у ведучого на перевірці.",
+  approved: "Ведучий підтвердив вашу відповідь.", rejected: "Ведучий повернув відповідь. Спробуйте ще раз.",
+  correct: "Правильно. Відкрито нову підказку.", incorrect: "Спробуйте ще раз. Перечитайте уривок або скористайтеся підказкою.",
+  bookExample: "Наприклад, Матвія 4:4", textExample: "Введіть відповідь",
+  yourKey: "Ключ вашої команди", shareKey: "Коли почнеться фінал, озвучте свою тему й ключ.",
+  keyFound: "Ключ знайдено", hintsUsed: "Використані підказки", participants: "Команди", final: "Фінальне завдання",
+  finalTitle: "Відкрийте сховище", finalCode: "Спільний код", enterFinal: "Відкрити", attempts: "Спроби",
+  wrongCode: "Сховище ще зачинене. Перевірте порядок ключів.",
+  done: "Сховище відкрито", doneDetail: "Ви разом пройшли фінальне завдання.",
+  reflection: "Обговоріть разом", openReflection: "Почати обговорення", paused: "Гру призупинено",
+  closed: "Кімнату закрито", closedDetail: "Ведучий завершив цю сесію.", waitingDisplay: "Очікуємо на кімнату",
+  displayAuth: "Відкрийте посилання на проєктор, яким поділився ведучий.",
+  printCards: "Друк карток", print: "Друкувати", cards: "Картки з уривками", cardsNote: "Знайдіть кожен уривок у своїй Біблії.",
+  deactivate: "Деактивувати", reactivate: "Активувати", newRecovery: "Створити код відновлення",
+  recoveryResult: "Дайте цей одноразовий код команді. Він діє 15 хвилин.",
+  inactiveNote: "Команду деактивовано. Зверніться до ведучого.", readyToBegin: "Усе готово до старту",
+  loading: "Завантаження…", preview: "Перегляд дизайну", previewState: "Етап гри",
+  finalLocked: "Фінал відкриється, коли всі активні команди знайдуть ключі.",
+  noSubmit: "Код вводить ведучий або обрана команда.", goBack: "Повернутися",
+  LOBBY: "Лобі", RESEARCH: "Дослідження", PAUSED: "Пауза", FINAL_READY: "Готові до фіналу",
+  FINAL_MISSION: "Фінал", COMPLETED: "Завершено", REFLECTION: "Обговорення", CLOSED: "Закрито", EXPIRED: "Час дії минув",
+  LOGIN_INVALID: "Код ведучого неправильний.", ROOM_NOT_FOUND: "Кімнату не знайдено. Перевірте PIN.",
+  ROOM_LOCKED: "Вхід закрито. Зверніться до ведучого для відновлення доступу.",
+  ROOM_FULL: "У кімнаті вже немає місць.", FORBIDDEN: "Цей екран не має доступу до кімнати.",
+  ROOM_EXPIRED: "Кімнату закрито або час її дії минув.", NOT_FOUND: "Сторінку не знайдено.",
+  TEAM_NAME_TAKEN: "Таку назву вже використовує інша команда.", TIME_EXPIRED: "Час вийшов. Попросіть ведучого додати ще.",
+  MISSION_LOCKED: "Завдання змінилося. Перевірте поточне завдання.", ANSWER_PENDING_REVIEW: "Ведучий перевіряє вашу відповідь.",
+  VALIDATION_ERROR: "Перевірте введені дані та повторіть спробу.", BAD_FINAL_CODE: "Введіть один двозначний ключ для кожної ситуації.",
+  RECOVERY_CODE_INVALID: "Код неправильний, протермінований або вже використаний.",
+  ALREADY_IN_ROOM: "У цьому браузері вже відкрито іншу команду цієї кімнати.",
+  NETWORK_ADDRESS_INVALID: "Ця мережева адреса вже недоступна. Виберіть іншу.",
+  NOT_ENOUGH_TEAMS: "Дочекайтеся, поки приєднається обрана кількість команд.",
+  INVALID_STATE: "Ця дія недоступна на поточному етапі.", ALREADY_REVIEWED: "Цю відповідь уже перевірено.",
+  RATE_LIMITED: "Забагато запитів. Спробуйте за хвилину.", LAST_TEAM: "Щонайменше одна команда має залишатися активною.",
+  NETWORK_ERROR: "З’єднання втрачено. Повторіть спробу, коли зв’язок відновиться.",
+  INTERNAL_ERROR: "Сталася помилка. Спробуйте ще раз.", NOT_CAPTAIN: "Попросіть ведучого або капітана ввести код.",
+  SUBMISSION_ID_CONFLICT: "Ця спроба змінилася. Надішліть відповідь ще раз.", BODY_TOO_LARGE: "Відповідь надто довга."
+};
+
+const dictionaries = { en, uk };
+
+
+function escape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+const button = (action, label, options = {}) => '<button type="button" data-action="' + action + '"'
+  + (options.value === undefined ? "" : ' data-value="' + escape(options.value) + '"')
+  + (options.className ? ' class="' + options.className + '"' : "") + (options.disabled ? " disabled" : "")
+  + ">" + escape(label) + "</button>";
+
+const link = (href, label, className = "", newTab = false) => '<a class="button ' + className + '" href="' + escape(href) + '"'
+  + (newTab ? ' target="_blank" rel="noopener"' : "") + ">"
+  + escape(label) + "</a>";
+
+const submit = (text, className = "primary") => '<button type="submit" class="' + className + '">' + escape(text) + "</button>";
+const heading = (level, text) => "<h" + level + ">" + escape(text) + "</h" + level + ">";
+const para = (text, className = "") => '<p class="' + className + '">' + escape(text) + "</p>";
+const kicker = text => para(text, "kicker");
+const badge = (value, style = "") => '<span class="badge ' + style + '">' + escape(value) + "</span>";
+const titleWith = (title, right) => '<div class="line">' + heading(2, title) + right + "</div>";
+const panel = (contents, className = "") => '<section class="panel stack ' + className + '">' + contents + "</section>";
+const actions = contents => '<div class="actions">' + contents + "</div>";
+
+function label(name, contents, className = "") {
+  return '<label class="' + className + '">' + escape(name) + contents + "</label>";
+}
+
+function field(id, attributes = "") {
+  return '<input id="' + id + '" name="' + id + '" ' + attributes + ">";
+}
+
+const option = (value, description, selected = false) => '<option value="' + escape(value) + '"'
+  + (selected ? " selected" : "") + ">" + escape(description) + "</option>";
+const list = (values, className = "clues") => '<ol class="' + className + '">'
+  + values.map(value => "<li>" + escape(value) + "</li>").join("") + "</ol>";
+
+function selectLanguage(t, current, id, inline = false) {
+  return label(t.language, '<select name="language" id="' + id + '"' + (inline ? ' class="inline" data-language' : "") + ">"
+    + option("uk", "Українська", current === "uk") + option("en", "English", current === "en") + "</select>");
+}
+
+function clockText(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+function clock(t, timer) {
+  if (!timer) return "";
+  if (timer.unlimited || (timer.paused && timer.remainingMs === null)) return badge(t.noTimeLimit);
+  return '<div class="clock-box tight">' + kicker(t.timeLeft)
+    + '<div class="clock" data-clock>' + clockText(timer.remainingMs) + "</div></div>";
+}
+
+function hero(title, detail = "", aside = "", style = "") {
+  return '<section class="hero ' + style + '"><div class="tight">' + heading(1, title)
+    + (detail ? para(detail, "lead") : "") + "</div>" + aside + "</section>";
+}
+
+function topbar(state, t) {
+  const role = state.role === "home" ? "" : badge(t[state.role], "role");
+  const status = state.data && state.role !== "display"
+    ? badge(state.connected ? t.connected : t.disconnected, state.connected ? "on" : "off") : "";
+  const language = !state.data && state.role !== "display" ? selectLanguage(t, state.lang, "language-switch", true) : "";
+  return '<header class="topbar"><div class="topbar-inner"><a href="/" class="brand"><span class="emblem" aria-hidden="true"></span>'
+    + escape(t.brand) + '</a><div class="top-controls">' + role + status + language + "</div></div></header>";
+}
+
+function alert(state, t) {
+  if (!state.notice) return "";
+  const { key, type } = state.notice;
+  return '<div class="band ' + (type === "error" ? "error" : "") + '" role="' + (type === "error" ? "alert" : "status") + '">'
+    + escape(t[key] ?? key) + "</div>";
+}
+
+function roomList(state, t) {
+  const summaries = state.rooms ?? [];
+  const rows = summaries.length ? '<div class="stack">' + summaries.map(room =>
+    '<article class="card line"><div class="tight">' + heading(3, t.room + " " + formatPin(room.pin))
+    + para(room.activeTeams + "/" + room.maxTeams + " · " + t[room.status], "muted") + "</div>"
+    + link("/host?pin=" + room.pin, t.open, "small") + "</article>"
+  ).join("") + "</div>" : para(t.noRooms, "muted");
+
+  const setup = '<form data-form="create" class="stack">' + selectLanguage(t, state.lang, "room-language")
+    + label(t.teamCount, '<select id="maxTeams" name="maxTeams">' + option("4", "4") + option("3", "3") + option("2", "2") + "</select>")
+    + '<div class="form-row">' + label(t.researchTime, field("researchMinutes", 'type="number" min="1" max="90" required value="15"'))
+    + label(t.finalTime, field("finalMinutes", 'type="number" min="0" max="45" required value="5"')) + "</div>"
+    + para(t.unlimitedNote, "muted") + actions(submit(t.create)) + "</form>";
+
+  return hero(t.host) + '<div class="cols">' + panel(heading(2, t.setup) + setup)
+    + panel(heading(2, t.rooms) + rows + actions(button("logout", t.signOut, { className: "small" }))) + "</div>";
+}
+
+function login(t) {
+  return hero(t.host) + panel(para(t.hostLoginNote, "lead")
+    + '<form data-form="login" class="stack">' + label(t.hostCode,
+      field("code", 'type="password" maxlength="256" autocomplete="current-password" required'))
+    + actions(submit(t.enterHost)) + "</form>");
+}
+
+function formatPin(pin) {
+  return String(pin).slice(0, 3) + " " + String(pin).slice(3);
+}
+
+function joinForm(state, t) {
+  const pinField = id => field(id, 'type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required value="'
+    + escape(state.pin) + '"');
+  return hero(t.joinHeading, t.joinNote) + panel('<form data-form="join" class="stack">'
+    + label(t.pin, pinField("pin")) + label(t.name, field("teamName", 'maxlength="24" minlength="2" required autocomplete="off"'))
+    + actions(submit(t.join)) + '</form><details' + (state.recovering ? " open" : "") + ' data-restore><summary>'
+    + escape(t.restore) + '</summary><form data-form="recover" class="stack">' + para(t.recoveryNote, "muted")
+    + label(t.pin, pinField("recoveryPin"))
+    + label(t.recoveryCode, field("recoveryCode", 'maxlength="11" required autocomplete="off" autocapitalize="characters"'))
+    + actions(submit(t.recover, "accent")) + "</form></details>");
+}
+
+function invite(t, data) {
+  const mark = data.links && !data.room.locked ? '<img class="qr" src="' + escape(data.links.qrUrl)
+    + '" alt="' + escape(t.qrAlt) + '" width="328" height="328">' : "";
+  const address = data.links && !data.room.locked && data.role === "display"
+    ? para(new URL(data.links.joinUrl).origin, "text-link") : "";
+  return panel('<div class="invite"><div class="stack">' + '<div class="tight">' + kicker(t.pin)
+    + para(formatPin(data.room.pin), "pin") + "</div>" + para(data.room.locked ? t.lockNote : t.scan, "muted")
+    + address + "</div>" + mark + "</div>"
+    + (data.links && !data.room.locked && data.role === "host" ? actions(link(data.links.joinUrl, t.openJoin, "small", true)) : ""));
+}
+
+function teamCard(team, t, host, canChangeStatus) {
+  const progress = team.progress ?? 0;
+  const name = heading(3, team.name);
+  const state = !team.active ? badge(t.inactive, "off") : team.online ? badge(t.online, "on") : badge(t.offline, "off");
+  const reviewInfo = host && team.track ? para(t.hintsUsed + " · " + team.hintsUsed, "muted") : "";
+  const key = host && team.key ? badge(t.keyFound + " · " + team.key, "on") : team.hasKey ? badge(t.keyFound, "on") : "";
+  const title = '<div class="line">' + name + state + "</div>";
+  const track = team.track ? para(team.track, "muted") : "";
+  const hostActions = host ? actions(
+    (canChangeStatus ? button("team-status", team.active ? t.deactivate : t.reactivate, {
+      value: team.id + ":" + !team.active, className: "small"
+    }) : "") + button("recovery", t.newRecovery, { value: team.id, className: "small" })
+  ) : "";
+  return '<article class="card stack">' + title + track + (team.track ? '<div class="tight">'
+    + para(t.missions + " " + progress + "/3", "kicker") + '<progress aria-label="' + escape(t.progress)
+    + '" max="3" value="' + progress + '"></progress></div>' : "") + reviewInfo + key + hostActions + "</article>";
+}
+
+function teams(t, data) {
+  const host = data.role === "host";
+  const canChange = ["LOBBY", "RESEARCH"].includes(data.room.status) || data.room.pausedFrom === "RESEARCH";
+  return panel(titleWith(t.participants, badge(data.room.activeTeams + "/" + data.room.maxTeams + " " + t.occupied))
+    + (data.teams.length ? '<div class="cards">' + data.teams.map(team => teamCard(team, t, host, canChange)).join("") + "</div>"
+      : para(t.notJoined, "muted")));
+}
+
+function reviews(t, pending) {
+  const contents = pending.length ? pending.map(item => '<article class="review card stack">'
+    + heading(3, item.teamName) + para(item.reference, "reference") + para(item.question)
+    + "<blockquote>" + escape(item.answer) + "</blockquote>" + para(item.criteria, "muted")
+    + '<form class="stack" data-form="review" data-id="' + escape(item.id) + '">'
+    + label(t.note, '<input name="comment" id="comment-' + escape(item.id) + '" maxlength="300" autocomplete="off">')
+    + actions('<button class="primary" name="decision" value="APPROVE">' + escape(t.approve)
+      + '</button><button class="accent" name="decision" value="REJECT">' + escape(t.reject) + "</button>")
+    + "</form></article>").join("") : para(t.noReviews, "muted");
+  return panel(titleWith(t.reviews, badge(String(pending.length), pending.length ? "on" : "")) + contents);
+}
+
+function reflection(t, questions) {
+  return panel(heading(2, t.reflection) + list(questions), "violet");
+}
+
+function finalPanel(t, data) {
+  const { final } = data;
+  const fields = final.canSubmit ? '<form data-form="final" class="stack">'
+    + label(t.finalCode, field("finalAnswer", 'maxlength="48" inputmode="numeric" autocomplete="off" required placeholder="'
+      + final.situations.map(() => "00").join("-") + '"'))
+    + actions(submit(t.enterFinal)) + "</form>" : "";
+  const solved = final.solution ? '<div class="actions">' + final.solution.map(row => badge(row.theme + " · " + row.key, "on")).join("") + "</div>" : "";
+  return panel(titleWith(t.finalTitle, badge(t.attempts + " · " + final.attempts))
+    + para(final.prompt) + list(final.situations, "situations") + solved + fields
+    + (data.role === "team" && !fields && data.room.status === "FINAL_MISSION" ? para(t.noSubmit, "muted") : ""), "violet");
+}
+
+function networkControl(t, links) {
+  const network = links?.network;
+  if (!network) return "";
+  if (network.addresses.length === 0) return para(t.noNetwork, "band subtle");
+  if (network.addresses.length === 1) return "";
+  const choices = [option("", t.networkAuto, network.selected === null),
+    ...network.addresses.map(address => option(address, address, network.selected === address))];
+  return '<form data-form="network" class="stack">' + label(t.networkAddress,
+    '<select id="network-address" name="address">' + choices.join("") + '</select>')
+    + actions(submit(t.applyNetwork, "accent")) + '</form>';
+}
+
+function hostRoom(state, t) {
+  const data = state.data;
+  const { room } = data;
+  const status = room.status;
+  if (["CLOSED", "EXPIRED"].includes(status)) {
+    return hero(t[status], t.closedDetail) + actions(link("/host", t.back, "primary"));
+  }
+
+  const lobby = status === "LOBBY";
+  let controls = "";
+  if (lobby) {
+    controls = actions(button("lock", room.locked ? t.unlock : t.lock, { value: !room.locked, className: "accent" })
+      + button("start", t.start, { className: "primary", disabled: room.activeTeams !== room.maxTeams }));
+  } else if (["RESEARCH", "FINAL_MISSION", "FINAL_READY", "PAUSED"].includes(status)) {
+    controls = actions(button(status === "PAUSED" ? "resume" : "pause", status === "PAUSED" ? t.resume : t.pause, { className: "accent" })
+      + (data.timer && !data.timer.unlimited && data.timer.remainingMs !== null
+        ? button("timer", t.addTime, { value: 120 }) + button("timer", t.subtractTime, { value: -60 }) : ""));
+  }
+  if (status === "FINAL_READY") {
+    controls += '<form data-form="start-final" class="stack">' + para(t.readyDetail)
+      + label(t.captain, '<select name="captainTeamId" id="captainTeamId">' + option("", t.hostOnly)
+        + data.teams.filter(team => team.active).map(team => option(team.id, t.hostAnd + " " + team.name)).join("") + "</select>")
+      + actions(submit(t.openFinal)) + "</form>";
+  }
+  if (status === "COMPLETED") controls = actions(button("reflection", t.openReflection, { className: "primary" }));
+
+  const path = "/display?pin=" + room.pin;
+  const tools = panel(heading(2, t.controls) + controls + actions(link(path, t.showDisplay, "small accent", true)
+    + button("share-display", t.shareDisplay, { className: "small" })
+    + button("cards", t.printCards, { className: "small" })) + networkControl(t, data.links));
+  const share = state.share ? panel(para(t.projectorCopyNote) + label(t.projectorLink,
+    field("share-url", 'readonly value="' + escape(state.share) + '"')) + actions(button("hide-share", t.goBack, { className: "small" })), "gold") : "";
+  const recovery = state.recovery ? panel(heading(2, t.recoveryCode) + para(state.recovery, "pin") + para(t.recoveryResult)
+    + actions(button("hide-recovery", t.goBack, { className: "small" })), "lime") : "";
+  const reviewing = ["RESEARCH", "PAUSED"].includes(status) && (!room.pausedFrom || room.pausedFrom === "RESEARCH");
+  const info = '<div class="stack">' + (lobby ? invite(t, data) : "") + tools + share + recovery
+    + (reviewing ? reviews(t, data.pendingReviews) : "") + "</div>";
+  const right = '<div class="stack">' + teams(t, data)
+    + (data.final && status !== "PAUSED" ? finalPanel(t, data) : "")
+    + (data.reflection ? reflection(t, data.reflection) : "") + "</div>";
+  const finish = '<div class="actions foot-controls no-print">' + link("/host", t.back, "small")
+    + button("close", t.close, { className: "small danger" }) + "</div>";
+  return hero(status === "FINAL_READY" ? t.ready : t[status], room.scenarioTitle, clock(t, data.timer))
+    + '<div class="cols">' + info + right + "</div>" + finish;
+}
+
+function missionPanel(t, data) {
+  const mission = data.mission;
+  const pending = mission.last?.status === "PENDING_REVIEW";
+  const rejected = mission.last?.status === "REJECTED";
+  const isExpired = data.timer?.endsAt && data.timer.remainingMs === 0;
+  const input = mission.format === "review"
+    ? '<textarea name="answer" id="answer" maxlength="600" required></textarea>'
+    : field("answer", 'maxlength="160" autocomplete="off" required placeholder="'
+      + escape(mission.format === "reference" ? t.bookExample : t.textExample) + '"');
+  const form = '<form class="stack" data-form="answer" data-id="' + escape(mission.id) + '">' + label(t.answer, input)
+    + actions(submit(t.submit) + button("hint", t.hint, { value: mission.id, className: "accent", disabled: Boolean(mission.hint) })) + "</form>";
+  const current = pending ? para(t.pending, "band subtle") : isExpired ? para(t.timeUp, "band error") : form;
+  const comment = rejected ? '<div class="band error tight">' + para(t.rejected)
+    + (mission.last.comment ? "<blockquote>" + escape(mission.last.comment) + "</blockquote>" : "") + "</div>" : "";
+  return panel('<div class="line">' + badge(t.mission + " " + (data.team.progress + 1) + "/3", "on")
+    + badge(mission.scriptureReference) + "</div>" + heading(2, mission.title)
+    + para(mission.question, "question") + comment + current
+    + (mission.hint ? '<div class="band subtle tight">' + kicker(t.hintLabel) + para(mission.hint) + "</div>" : ""));
+}
+
+function teamRoom(t, data) {
+  const status = data.room.status;
+  const title = data.team.name;
+  const head = hero(title, data.team.track ?? data.room.scenarioTitle, clock(t, data.timer));
+  if (!data.team.active) return head + panel(para(t.inactiveNote, "lead"));
+  if (status === "LOBBY") return head + panel(heading(2, t.lobby) + para(t.wait, "lead") + badge(formatPin(data.room.pin)));
+  if (status === "PAUSED") return head + panel(heading(2, t.paused) + para(t.askPause));
+  const key = data.team.key ? panel('<div class="line"><div class="tight">' + kicker(data.team.theme) + heading(2, t.yourKey)
+    + "</div>" + para(data.team.key, "key") + "</div>" + para(t.shareKey), "lime") : "";
+  const clues = data.team.clues.length ? panel(heading(2, t.clue) + list(data.team.clues)) : "";
+  const success = ["COMPLETED", "REFLECTION"].includes(status) ? panel(heading(2, t.done) + para(t.doneDetail), "lime") : "";
+  return head + (status === "RESEARCH" && data.mission ? missionPanel(t, data) : "")
+    + success + (data.reflection ? reflection(t, data.reflection) : "") + key
+    + (data.final && status !== "REFLECTION" ? finalPanel(t, data) : "") + clues;
+}
+
+function displayRoom(t, data) {
+  const { status, scenarioTitle, maxTeams } = data.room;
+  if (status === "LOBBY") {
+    return hero(t.gameTitle, scenarioTitle) + invite(t, data) + teams(t, data);
+  }
+  if (status === "REFLECTION") return hero(t.reflection, scenarioTitle) + panel(list(data.reflection), "violet");
+  if (status === "COMPLETED") return hero(t.done, t.doneDetail, "", "victory") + finalPanel(t, data);
+  if (status === "FINAL_MISSION") return hero(t.final, scenarioTitle, clock(t, data.timer)) + finalPanel(t, data);
+
+  const done = data.teams.reduce((total, team) => total + team.progress, 0);
+  const statusTitle = status === "FINAL_READY" ? t.ready : t[status];
+  return hero(statusTitle, scenarioTitle, clock(t, data.timer))
+    + panel(heading(2, done + "/" + (data.teams.length || maxTeams) * 3 + " " + t.missionsDone)
+      + (status === "RESEARCH" ? para(t.finalLocked, "muted") : ""), "violet") + teams(t, data);
+}
+
+function printCards(t, pack) {
+  const cards = pack.cards.map(card => '<article class="panel stack print-card">'
+    + kicker(card.theme) + heading(2, card.track) + para(t.cardsNote) + list(card.references) + "</article>").join("");
+  return hero(t.cards, pack.title) + '<div class="cards">' + cards + "</div>"
+    + '<div class="actions no-print">' + button("print", t.print, { className: "primary" }) + button("hide-cards", t.goBack) + "</div>";
+}
+
+function renderScreen(state) {
+  const t = dictionaries[state.lang];
+  let content;
+  if (state.cards) content = printCards(t, state.cards);
+  else if (state.loading) content = hero(t.loading);
+  else if (state.ended) content = hero(t.closed, t.closedDetail) + actions(link(state.role === "team" ? "/join" : "/host", t.goBack));
+  else if (state.role === "home") content = hero(t.gameTitle, t.homeLead)
+    + panel(actions(link("/host", t.homeHost, "primary") + link("/join", t.homeJoin, "accent")));
+  else if (state.role === "host") content = state.data ? hostRoom(state, t) : state.rooms ? roomList(state, t) : login(t);
+  else if (state.role === "team") content = state.data ? teamRoom(t, state.data) : joinForm(state, t);
+  else content = state.data ? displayRoom(t, state.data) : hero(t.waitingDisplay, t.displayAuth);
+
+  const layout = state.role === "display" || state.role === "team" ? state.role
+    : state.role === "home" || (state.role === "host" && !state.data && !state.rooms) ? "entry" : "host";
+  return (state.cards ? "" : topbar(state, t)) + '<main id="main" class="content stack ' + layout + '">'
+    + alert(state, t) + content + "</main>";
+}
+
+const screens = {"LOBBY":{"role":"host","lang":"uk","pin":"482913","loading":false,"connected":true,"data":{"role":"host","room":{"pin":"482913","status":"LOBBY","language":"uk","locked":false,"activeTeams":4,"maxTeams":4,"scenarioTitle":"Чому Біблія важлива в житті християнина?"},"timer":null,"links":{"joinUrl":"http://the-lost-key.test:8080/join?pin=482913","qrUrl":"data:image/png;base64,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"},"teams":[{"id":"team-0","name":"Світло","active":true,"online":true,"track":null,"progress":0,"hintsUsed":1,"key":null,"hasKey":false},{"id":"team-1","name":"Орієнтир","active":true,"online":true,"track":null,"progress":0,"hintsUsed":0,"key":null,"hasKey":false},{"id":"team-2","name":"Варта","active":true,"online":true,"track":null,"progress":0,"hintsUsed":0,"key":null,"hasKey":false},{"id":"team-3","name":"Надія","active":true,"online":true,"track":null,"progress":0,"hintsUsed":0,"key":null,"hasKey":false}],"final":null,"team":{"id":"team-3","name":"Надія","active":true,"online":true,"track":null,"progress":0,"hintsUsed":0,"key":null,"hasKey":false,"theme":"Надія","clues":[]},"mission":null,"pendingReviews":[],"reflection":null}},"RESEARCH":{"role":"host","lang":"uk","pin":"482913","loading":false,"connected":true,"data":{"role":"host","room":{"pin":"482913","status":"RESEARCH","language":"uk","locked":true,"activeTeams":4,"maxTeams":4,"scenarioTitle":"Чому Біблія важлива в житті християнина?"},"timer":{"remainingMs":742000},"links":{"joinUrl":"http://the-lost-key.test:8080/join?pin=482913","qrUrl":"data:image/png;base64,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"},"teams":[{"id":"team-0","name":"Світло","active":true,"online":true,"track":"Навігатори","progress":2,"hintsUsed":1,"key":null,"hasKey":false},{"id":"team-1","name":"Орієнтир","active":true,"online":true,"track":"Дослідники","progress":3,"hintsUsed":0,"key":"56","hasKey":true},{"id":"team-2","name":"Варта","active":true,"online":false,"track":"Охоронці","progress":0,"hintsUsed":0,"key":null,"hasKey":false},{"id":"team-3","name":"Надія","active":true,"online":true,"track":"Шукачі","progress":1,"hintsUsed":0,"key":null,"hasKey":false}],"final":null,"team":{"id":"team-3","name":"Надія","active":true,"online":true,"track":"Шукачі","progress":1,"hintsUsed":0,"key":null,"hasKey":false,"theme":"Надія","clues":["Надія"]},"mission":{"id":"4.2","title":"Істина і свобода","scriptureReference":"Івана 8:31–32","question":"Що, за словами Ісуса, зробить нас вільними?","format":"text","hint":null,"last":null},"pendingReviews":[{"id":"sample-review","teamName":"Світло","question":"Наведіть один приклад того, як почути слова Ісуса й виконати їх на практиці.","reference":"Матвія 7:24","criteria":"Шукайте конкретну дію, яка втілює на практиці одне з учень Ісуса.","answer":"Якщо бачу, що хтось у школі залишився сам, можу підійти й запросити його до нашої компанії."}],"reflection":null}},"FINAL_MISSION":{"role":"host","lang":"uk","pin":"482913","loading":false,"connected":true,"data":{"role":"host","room":{"pin":"482913","status":"FINAL_MISSION","language":"uk","locked":true,"activeTeams":4,"maxTeams":4,"scenarioTitle":"Чому Біблія важлива в житті християнина?"},"timer":{"remainingMs":278000},"links":{"joinUrl":"http://the-lost-key.test:8080/join?pin=482913","qrUrl":"data:image/png;base64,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"},"teams":[{"id":"team-0","name":"Світло","active":true,"online":true,"track":"Навігатори","progress":3,"hintsUsed":1,"key":"24","hasKey":true},{"id":"team-1","name":"Орієнтир","active":true,"online":true,"track":"Дослідники","progress":3,"hintsUsed":0,"key":"56","hasKey":true},{"id":"team-2","name":"Варта","active":true,"online":false,"track":"Охоронці","progress":3,"hintsUsed":0,"key":"91","hasKey":true},{"id":"team-3","name":"Надія","active":true,"online":true,"track":"Шукачі","progress":3,"hintsUsed":0,"key":"73","hasKey":true}],"final":{"prompt":"Озвучте свої теми й ключі. Доберіть тему до кожної ситуації та введіть ключі в цьому порядку.","situations":["Мені важко, і я потребую підбадьорення.","Мені потрібно ухвалити складне рішення.","На мене тиснуть, щоб я вчинив те, що вважаю неправильним.","Я хочу навчитися жити мудро."],"canSubmit":true,"attempts":0,"solution":null},"team":{"id":"team-3","name":"Надія","active":true,"online":true,"track":"Шукачі","progress":3,"hintsUsed":0,"key":"73","hasKey":true,"theme":"Надія","clues":["Надія","Свобода","Христос"]},"mission":null,"pendingReviews":[],"reflection":null}},"REFLECTION":{"role":"host","lang":"uk","pin":"482913","loading":false,"connected":true,"data":{"role":"host","room":{"pin":"482913","status":"REFLECTION","language":"uk","locked":true,"activeTeams":4,"maxTeams":4,"scenarioTitle":"Чому Біблія важлива в житті християнина?"},"timer":null,"links":{"joinUrl":"http://the-lost-key.test:8080/join?pin=482913","qrUrl":"data:image/png;base64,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"},"teams":[{"id":"team-0","name":"Світло","active":true,"online":true,"track":"Навігатори","progress":3,"hintsUsed":1,"key":"24","hasKey":true},{"id":"team-1","name":"Орієнтир","active":true,"online":true,"track":"Дослідники","progress":3,"hintsUsed":0,"key":"56","hasKey":true},{"id":"team-2","name":"Варта","active":true,"online":false,"track":"Охоронці","progress":3,"hintsUsed":0,"key":"91","hasKey":true},{"id":"team-3","name":"Надія","active":true,"online":true,"track":"Шукачі","progress":3,"hintsUsed":0,"key":"73","hasKey":true}],"final":{"prompt":"Озвучте свої теми й ключі. Доберіть тему до кожної ситуації та введіть ключі в цьому порядку.","situations":["Мені важко, і я потребую підбадьорення.","Мені потрібно ухвалити складне рішення.","На мене тиснуть, щоб я вчинив те, що вважаю неправильним.","Я хочу навчитися жити мудро."],"canSubmit":false,"attempts":0,"solution":[{"theme":"Надія","key":"73"},{"theme":"Провід","key":"24"},{"theme":"Захист","key":"91"},{"theme":"Навчання","key":"56"}]},"team":{"id":"team-3","name":"Надія","active":true,"online":true,"track":"Шукачі","progress":3,"hintsUsed":0,"key":"73","hasKey":true,"theme":"Надія","clues":["Надія","Свобода","Христос"]},"mission":null,"pendingReviews":[],"reflection":["Що з того, що відкрила ваша команда, змінило ваш погляд на біблійний уривок?","У якому рішенні цього тижня вам може допомогти один із сьогоднішніх уривків?","Чому, щоб пройти фінал, потрібно було почути інші команди?"]}}};
+const stage = document.getElementById('preview-stage');
+const frame = document.getElementById('preview-app');
+function show() { frame.innerHTML = renderScreen(screens[stage.value]); }
+stage.addEventListener('change', show);
+frame.addEventListener('submit', event => { event.preventDefault(); document.getElementById('preview-info').hidden = false; });
+frame.addEventListener('click', event => { if (event.target.closest('button, a')) { event.preventDefault(); document.getElementById('preview-info').hidden = false; } });
+</script>
+</body>
+</html>
